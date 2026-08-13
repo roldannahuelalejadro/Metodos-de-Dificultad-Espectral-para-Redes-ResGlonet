@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modern-multiglonet"
+version = "0.1.0"
+description = "Thin-film inverse design and spectral difficulty experiments with ResGLOnet"
+requires-python = ">=3.10"
+dependencies = [
+  "matplotlib",
+  "numpy",
+  "pandas",
+  "scikit-learn",
+  "scipy",
+  "seaborn",
+  "torch",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
