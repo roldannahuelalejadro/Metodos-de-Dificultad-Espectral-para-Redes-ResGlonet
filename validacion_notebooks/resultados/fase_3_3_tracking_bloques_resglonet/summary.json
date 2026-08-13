@@ -1,0 +1,98 @@
+{
+  "train_steps": 300,
+  "checkpoints": [
+    0,
+    1,
+    5,
+    10,
+    25,
+    50,
+    100,
+    200,
+    300
+  ],
+  "selected_modes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    47
+  ],
+  "z_probes": 4,
+  "final_loss": 0.0576196014881134,
+  "dominant_modes_by_step": [
+    {
+      "step": 0,
+      "best_mode": 0,
+      "best_total_sensitivity": 7.797058758860658,
+      "end_block_fraction_at_best": 0.47907964447747864,
+      "residual_fraction_at_best": 0.4130334567293535
+    },
+    {
+      "step": 1,
+      "best_mode": 0,
+      "best_total_sensitivity": 7.2854557583341375,
+      "end_block_fraction_at_best": 0.4521440805227416,
+      "residual_fraction_at_best": 0.444485081352582
+    },
+    {
+      "step": 5,
+      "best_mode": 0,
+      "best_total_sensitivity": 10.19264339476149,
+      "end_block_fraction_at_best": 0.4002379937401933,
+      "residual_fraction_at_best": 0.5318855713442229
+    },
+    {
+      "step": 10,
+      "best_mode": 6,
+      "best_total_sensitivity": 34.25108907389222,
+      "end_block_fraction_at_best": 0.37795681940165515,
+      "residual_fraction_at_best": 0.564128715884496
+    },
+    {
+      "step": 25,
+      "best_mode": 0,
+      "best_total_sensitivity": 694.3367497990839,
+      "end_block_fraction_at_best": 0.16890327882115472,
+      "residual_fraction_at_best": 0.8008665066236629
+    },
+    {
+      "step": 50,
+      "best_mode": 4,
+      "best_total_sensitivity": 2916.9016335783526,
+      "end_block_fraction_at_best": 0.25959115254674353,
+      "residual_fraction_at_best": 0.6817436714508522
+    },
+    {
+      "step": 100,
+      "best_mode": 0,
+      "best_total_sensitivity": 1595.9634047569707,
+      "end_block_fraction_at_best": 0.3271455078860914,
+      "residual_fraction_at_best": 0.5431651748352139
+    },
+    {
+      "step": 200,
+      "best_mode": 0,
+      "best_total_sensitivity": 2309.5305221716408,
+      "end_block_fraction_at_best": 0.08587773437769208,
+      "residual_fraction_at_best": 0.6741496142559743
+    },
+    {
+      "step": 300,
+      "best_mode": 3,
+      "best_total_sensitivity": 298.863930327876,
+      "end_block_fraction_at_best": 0.30411598654568617,
+      "residual_fraction_at_best": 0.5135377981622279
+    }
+  ]
+}

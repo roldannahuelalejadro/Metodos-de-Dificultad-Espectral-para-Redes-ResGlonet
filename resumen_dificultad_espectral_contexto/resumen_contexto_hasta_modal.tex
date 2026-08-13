@@ -1,0 +1,677 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[a4paper,margin=1.2cm,columnsep=0.65cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{stfloats}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\captionsetup{font=small,labelfont=bf}
+\sloppy
+
+\title{\vspace{-0.6cm}Contexto matematico del problema inverso:\\
+de ResGLOnet a la lectura modal de la dificultad}
+\author{Resumen parcial -- ResGLOnet / thin films}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.55cm}
+
+\section*{Estructura fotonica y problema directo}
+
+Una estructura fotonica unidimensional se modela como un sistema multicapa
+formado por \(L\) peliculas delgadas. Cada capa \(\ell\) queda caracterizada por
+un espesor \(e_\ell\) y un indice de refraccion \(n_\ell(\lambda)\). El diseno
+del stack se resume como
+\[
+x=(e,n)
+=
+(e_1,\ldots,e_L,n_1,\ldots,n_L).
+\]
+Las cantidades que no se optimizan se agrupan en una condicion fisica
+\[
+C=
+\{n_{\rm top},n_{\rm sub},\theta,\mathrm{pol},\Lambda,L,
+e_{\min},e_{\max},\mathcal M\},
+\]
+donde \(\Lambda\) es el dominio espectral discretizado y \(\mathcal M\) la
+biblioteca o rango de materiales permitidos.
+
+El problema directo consiste en calcular la reflectancia generada por un stack:
+\[
+F(x;C)=R(\lambda;x,C).
+\]
+En peliculas delgadas, \(F\) se obtiene mediante el metodo de matriz de
+transferencia. Siguiendo la notacion de la tesis de Agustina, en cada capa se
+escribe el campo como superposicion de ondas propagantes y antipropagantes,
+\[
+f_j(x,y)
+=
+\left(A_j e^{-i\beta_j y}
++B_j e^{i\beta_j y}\right)e^{i\alpha_j x}.
+\]
+En la interfaz \(y_j\), la continuidad del campo y de su derivada normal
+ponderada lleva a
+\[
+M_j(y_j)
+\begin{pmatrix}A_j\\B_j\end{pmatrix}
+=
+M_{j+1}(y_j)
+\begin{pmatrix}A_{j+1}\\B_{j+1}\end{pmatrix},
+\]
+con
+\[
+M_j(y_j)=
+\begin{pmatrix}
+e^{-i\beta_j y_j} & e^{i\beta_j y_j}\\
+-\dfrac{\beta_j}{\sigma_j}e^{-i\beta_j y_j}
+&
+\dfrac{\beta_j}{\sigma_j}e^{i\beta_j y_j}
+\end{pmatrix}.
+\]
+La polarizacion queda incorporada en
+\[
+\sigma_j=
+\begin{cases}
+\epsilon_j,& \mathrm{TE},\\
+\mu_j,& \mathrm{TM}.
+\end{cases}
+\]
+Al multiplicar todas las matrices de interfaz se obtiene una matriz de
+transferencia total \(M\) que relaciona las amplitudes en superestrato y
+sustrato:
+\[
+\begin{pmatrix}A_s\\B_s\end{pmatrix}
+=
+M
+\begin{pmatrix}A_{\rm super}\\B_{\rm super}\end{pmatrix}.
+\]
+Como la iluminacion se impone desde el superestrato, se toma \(B_s=0\). La
+reflectancia queda definida como el cociente cuadratico entre amplitud reflejada
+e incidente:
+\[
+\boxed{
+R(\lambda;x,C)
+=
+\left|
+\frac{B_{\rm super}}{A_{\rm super}}
+\right|^2
+}.
+\]
+Esta ecuacion es el nucleo del problema directo: dado un stack \(x\), el solver
+devuelve \(R\). El diseno inverso pregunta por la operacion opuesta.
+
+\section*{Formalismo del problema inverso}
+
+El problema inverso fija un objetivo \(R^\ast\) y busca un stack que lo
+reproduzca. En el formalismo del trabajo previo, para una estructura
+fotonicamente admisible \(x=(e,n)\), el error cuadratico se escribia como una
+comparacion entre la reflectancia generada y el target impuesto:
+\[
+\begin{aligned}
+\mathrm{Err}^2(e,n)
+=&
+\frac{1}{N_\lambda N_\theta N_{\rm pol}}
+\sum_{\lambda,\theta,\mathrm{pol}}
+\big[
+R(e,n,\theta,\mathrm{pol},\lambda)\\
+&-R^\ast(\theta,\mathrm{pol},\lambda)
+\big]^2 .
+\end{aligned}
+\]
+Esta expresion explicita que el target no es solamente una curva en
+\(\lambda\): puede depender tambien de angulo y polarizacion. Por eso el
+problema completo esta condicionado por \(C\), no solo por \(R^\ast\).
+
+En forma compacta, el espacio de disenos permitido es
+\[
+\begin{aligned}
+X_C=\{x=(e,n):&
+\,e_\ell\in[e_{\min},e_{\max}],\\
+&\,n_\ell\in\mathcal M,\ \ell=1,\ldots,L\}.
+\end{aligned}
+\]
+El problema inverso ideal seria
+\[
+x^\ast
+\in
+\arg\min_{x\in X_C}
+\left\|F(x;C)-R^\ast\right\|^2 .
+\]
+Pero \(F\) es no lineal, altamente oscilatorio y depende de productos
+matriciales. Ademas, si los materiales son categoricos, \(X_C\) combina
+variables continuas y discretas. Esta es la razon por la que ResGLOnet resulta
+util: convierte la busqueda en una optimizacion generativa diferenciable guiada
+por el solver.
+
+\section*{Optimizacion poblacional con ResGLOnet}
+
+ResGLOnet no optimiza un unico stack aislado. La red generativa toma variables
+latentes y produce un batch de estructuras candidatas
+\[
+x^{(b)}=(e^{(b)},n^{(b)}),
+\qquad b=1,\ldots,B.
+\]
+Cada candidato se evalua con el solver de matriz de transferencia y recibe un
+error \(\mathrm{Err}^2(e^{(b)},n^{(b)})\). La funcion de perdida usada en el
+trabajo previo tiene la forma GLOnet:
+\[
+\mathcal L
+=
+-
+\sum_{b=1}^{B}
+\exp\left[
+-
+\frac{\mathrm{Err}^2(e^{(b)},n^{(b)})}{\sigma}
+\right].
+\]
+El parametro \(\sigma\) regula cuan selectiva es la poblacion: si \(\sigma\) es
+grande, muchos candidatos contribuyen al gradiente; si es chico, la perdida se
+concentra en los mejores candidatos. Esta formulacion permite que la red aprenda
+una distribucion de soluciones, no solamente un punto.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_resglonet_cf_n12.png}
+\caption{Ejemplo representativo del trabajo previo: ResGLOnet reproduce el PBG
+de un cristal fotonico de referencia de 12 capas. La nube azul muestra soluciones
+generadas por la red y la curva negra la referencia CF N12. El ajuste en la zona
+de interes alcanza \(\mathrm{Err}^2<10^{-5}\).}
+\label{fig:resglonet-n12}
+\end{figure}
+
+La figura \ref{fig:resglonet-n12} muestra por que la lectura poblacional es
+natural. No hay una unica curva azul, sino muchas respuestas generadas por la
+red. Algunas se aproximan muy bien al cristal fotonico de referencia, mientras
+otras conservan diferencias fuera de la region principal. Por tanto, incluso
+cuando existe un buen mejor candidato, la poblacion contiene informacion sobre
+la estabilidad, abundancia y accesibilidad de la solucion.
+
+\section*{Dificultad poblacional posterior}
+
+Se introduce primero un modelo cuantitativo de dificultad posterior. Su punto de
+partida no es una propiedad teorica del target, sino el resultado de un
+entrenamiento completo. Por eso la notacion debe separar tres
+objetos: \(R\), el target de reflectancia que se desea imponer;
+\(F(\cdot;C)\), el solver fisico de matriz de transferencia; y \(G_\omega\), el
+generador ResGLOnet con pesos entrenables \(\omega\).
+Para un target \(R\) y condiciones \(C\), se entrena \(G_\omega\) minimizando la
+perdida poblacional. Al final del entrenamiento se fijan los pesos
+\(\omega_T\). Luego se muestrea una poblacion final de \(B\) variables latentes
+\(z_b\), y cada una produce un stack
+\[
+x_b=G_{\omega_T}(z_b;R,C),
+\qquad b=1,\ldots,B.
+\]
+Cada stack se pasa por el solver:
+\[
+R_b(\lambda)=F(x_b;C).
+\]
+Asi, para un unico target \(R\), el entrenamiento no devuelve solamente un mejor
+diseno, sino una poblacion final
+\[
+\mathcal P_R
+=
+\{(x_b,R_b)\}_{b=1}^{B}.
+\]
+La dificultad que se busca medir es una propiedad de esa poblacion
+final respecto del target \(R\).
+
+Para cada candidato se define el error cuadratico discreto
+\[
+e_b(R)
+=
+\frac{1}{N_C}
+\sum_{q\in C_{\rm obs}}
+\left[
+R_b(q)-R(q)
+\right]^2.
+\]
+Aqui \(q\) representa una condicion observada, por ejemplo
+\[
+q=(\lambda,\theta,\mathrm{pol}),
+\]
+\(C_{\rm obs}\) es el conjunto de puntos espectrales, angulares y de
+polarizacion usados para comparar, y \(N_C=|C_{\rm obs}|\). En el caso mas
+simple, \(q=\lambda\) y el promedio es solamente sobre longitudes de onda.
+
+El error \(e_b\) se transforma en un merito suave:
+\[
+m_b(R)
+=
+\exp\left[-\frac{e_b(R)}{\sigma}\right].
+\]
+El hiperparametro \(\sigma\) fija la escala de tolerancia: si \(e_b\ll\sigma\),
+el candidato aporta mucho; si \(e_b\gg\sigma\), su aporte es casi nulo. Con esto
+se define la masa poblacional de exito
+\[
+M_\sigma(R)
+=
+\frac{1}{B}
+\sum_{b=1}^{B}m_b(R).
+\]
+Esta magnitud resume cuanta parte de la poblacion final cae cerca del target. No
+es lo mismo que el mejor error
+\[
+e_{\min}(R)=\min_b e_b(R),
+\]
+porque \(e_{\min}\) solo detecta un candidato afortunado. \(M_\sigma\), en
+cambio, mide si la region de soluciones fue encontrada de manera robusta por la
+poblacion.
+
+La dificultad estadistica posterior queda definida como
+\[
+\boxed{
+D_{\rm stat}(R)
+=
+-\log\left[M_\sigma(R)+\epsilon\right]
+}.
+\]
+El pequeno \(\epsilon>0\) evita la divergencia numerica si ningun candidato
+obtiene merito apreciable. Esta definicion tiene la interpretacion esperada:
+\[
+\begin{array}{ll}
+M_\sigma(R)\approx 1 & \Rightarrow D_{\rm stat}(R)\approx 0,\\
+M_\sigma(R)\ll 1 & \Rightarrow D_{\rm stat}(R)\gg 1.
+\end{array}
+\]
+Por tanto, \(D_{\rm stat}\) es una medida a posteriori de la dificultad de un
+target cualquiera \(R\) bajo las condiciones \(C\) y la dinamica de entrenamiento
+elegida. Se calcula despues de entrenar, observando la poblacion final.
+
+Una lectura equivalente, usada como diagnostico, es la probabilidad dura de
+exito a umbral \(\varepsilon\):
+\[
+p_\varepsilon(R)
+=
+\frac{1}{B}
+\#\{b:e_b(R)<\varepsilon\}.
+\]
+Mientras \(p_\varepsilon\) depende de elegir un corte, \(M_\sigma\) suaviza esa
+decision y permite definir \(D_{\rm stat}\) sin fijar un unico umbral rigido.
+Esta fue la razon de usar \(D_{\rm stat}\) como etiqueta experimental: no dice
+todavia por que un target es dificil, pero mide de forma estable si la poblacion
+final encontro una region amplia de soluciones.
+
+\section*{Uso posterior de \(D_{\rm stat}\)}
+
+El rol de \(D_{\rm stat}\) dentro del proyecto no es ser la metrica final a
+priori. Su rol es funcionar como referencia posterior:
+\[
+R
+\xrightarrow{\mathrm{entrenar}}
+\mathcal P_R
+\xrightarrow{\mathrm{medir\ masa}}
+D_{\rm stat}(R).
+\]
+Al repetir este procedimiento para muchos targets, aparece una pregunta nueva:
+si algunos targets producen sistematicamente poblaciones pobres, entonces debe
+existir alguna propiedad de su forma espectral que los vuelve exigentes para el
+sistema. En otras palabras, \(D_{\rm stat}\) no es todavia una explicacion; es el
+indicador posterior que nos dice donde buscar la explicacion.
+
+La idea conceptual que sigue es no mirar el target punto por punto en
+\(\lambda\), sino expresarlo como combinacion de direcciones espectrales. Esa es
+la entrada al modelo modal de dificultad.
+
+\section*{Modelo modal conceptual}
+
+La pregunta que aparece despues de \(D_{\rm stat}\) es:
+\begin{quote}
+\itshape
+?`Que estructura del target hace que la poblacion encuentre muchas, pocas o
+ninguna solucion cercana?
+\end{quote}
+El modelo propuesto responde proyectando el target en una base espectral
+arbitraria
+\[
+\mathcal B=\{\phi_k\}_{k\ge 0}.
+\]
+No es necesario que esta base sea, en principio, la base final correcta. Puede
+ser una base matematica conveniente, una base fisica, una base aprendida desde
+un operador, o una base natural de dificultad todavia desconocida. Lo importante
+es que el target deja de verse como una lista de valores y pasa a verse como una
+funcion proyectada sobre direcciones espectrales.
+
+Primero se define el residuo respecto de una referencia:
+\[
+r(\lambda)=R(\lambda)-R_{\rm ref}(\lambda).
+\]
+La referencia \(R_{\rm ref}\) no es una solucion entrenada: es solo el origen
+desde el cual se mide la demanda espectral del target. Si la base es ortonormal
+para un producto interno \(\langle\cdot,\cdot\rangle\), entonces
+\[
+\langle \phi_k,\phi_j\rangle=\delta_{kj}.
+\]
+En el caso continuo puede tomarse, por ejemplo,
+\[
+\langle f,g\rangle
+=
+\int_{\Lambda} f(\lambda)g(\lambda)\,d\lambda,
+\]
+mientras que en el caso discretizado usado por el solver se aproxima como
+\[
+\langle f,g\rangle
+\simeq
+\sum_{i=1}^{N_\lambda}w_i f(\lambda_i)g(\lambda_i).
+\]
+Proyectar \(R\) sobre la base significa calcular, modo a modo,
+\[
+c_k(R)=\langle R-R_{\rm ref},\phi_k\rangle.
+\]
+Con esos coeficientes, el residuo se reconstruye como
+\[
+r(\lambda)
+=
+R(\lambda)-R_{\rm ref}(\lambda)
+\simeq
+\sum_{k=0}^{K-1}c_k(R)\phi_k(\lambda).
+\]
+Si la base fuera completa y no hubiera truncacion, formalmente
+\[
+r=\sum_{k\ge 0}c_k\phi_k.
+\]
+Para \(K\) modos, la reconstruccion proyectada queda
+\[
+R_K(\lambda)
+=
+R_{\rm ref}(\lambda)
++\sum_{k=0}^{K-1}c_k(R)\phi_k(\lambda).
+\]
+Por tanto, el vector
+\[
+c(R)=(c_0,c_1,c_2,\ldots)
+\]
+es la firma modal del target. Por Parseval, en una base ortonormal la energia
+cuadratica del residuo se reparte como
+\[
+\|r\|^2
+=
+\sum_k |c_k|^2.
+\]
+Esto muestra por que los coeficientes son una descripcion natural de demanda:
+dicen cuanta energia espectral deposita \(R\) en cada direccion de la base. Un
+reflector ancho,
+un notch estrecho, una banda plana o una oscilacion rapida no son categorias
+externas: son patrones de energia distribuidos en esa firma modal.
+
+La poblacion entrenada permite comparar esa firma pedida con la firma realmente
+alcanzada por los candidatos exitosos. Para cada candidato final,
+\[
+a_{b,k}=\langle R_b-R_{\rm ref},\phi_k\rangle,
+\]
+y los pesos de exito
+\[
+w_b(R)=
+\frac{\exp[-e_b(R)/\sigma]}
+{\sum_j\exp[-e_j(R)/\sigma]}
+\]
+definen una firma modal posterior de la poblacion exitosa:
+\[
+\mu_k^{\rm succ}
+=
+\sum_b w_b\,a_{b,k}.
+\]
+La diferencia modal
+\[
+\Delta c_k(R)
+=
+\mu_k^{\rm succ}(R)-c_k(R)
+\]
+localiza que parte de la firma del target no fue reproducida por la poblacion
+que si tuvo exito relativo. Asi, \(D_{\rm stat}\) dice si el target fue dificil;
+la firma modal posterior empieza a decir en que direcciones espectrales aparece
+esa dificultad.
+
+Este paso es conceptual: no estamos afirmando que una base particular sea la
+verdad final. Estamos proponiendo que toda metrica a priori debe poder leer el
+target como un vector de demandas modales y comparar esas demandas con la
+capacidad fisica inducida por \(C\).
+
+\section*{Punto de llegada de esta parte}
+
+Hasta aqui, el modelo construido es posterior: entrena una red para cada target
+\(R\), mide la masa de la poblacion final y devuelve \(D_{\rm stat}(R)\). Luego,
+la proyeccion modal convierte cada target en una firma \(c(R)\). El paso
+siguiente invierte la direccion: queremos una metrica que pueda operar sobre esa
+firma antes de entrenar.
+El primer intento fue tomar esa firma en una base simple, la DCT en
+\(u=1/\lambda\). El resultado no se interpreta como una base final, sino como
+una prueba de que la dificultad posterior deja una huella modal medible.
+
+\section*{Resultados de los Hamiltonianos}
+
+El primer Hamiltoniano aparecio de forma implicita en la base DCT. Todavia no se
+lo escribia como \(\hat H\), pero proyectar en modos DCT y penalizar modos mas
+oscilatorios equivale a usar, en primera aproximacion, un operador de suavidad:
+\[
+\hat H_{\rm DCT}
+\sim
+a_2(C)(-\partial_u^2).
+\]
+Si \(\phi_k\) es un modo DCT en \(u=1/\lambda\), entonces
+\(-\partial_u^2\phi_k\simeq q_k^2\phi_k\). Por tanto,
+\[
+D_{\rm DCT}(R;C)
+\simeq
+\sum_k a_2(C)q_k^2c_k^2.
+\]
+La version numerica reemplazo ese peso ideal por pesos de
+accesibilidad modal \(\alpha_k\):
+\[
+D_{\rm modal}(R;C)
+=
+\sum_k \alpha_k c_k^2,
+\qquad
+\alpha_k=\frac{1}{\bar S_k+\eta}.
+\]
+Se hizo un barrido de \(500\) targets para corroborar esta idea. Esta familia
+modal tuvo senal predictiva: el mejor predictor DCT de \(24\) modos alcanzo
+aproximadamente
+\(\rho_{\rm Spearman}\simeq0.81\) y \(r_{\rm Pearson}\simeq0.67\) contra
+\(D_{\rm stat}\). El resultado mostro que la firma modal del target contiene
+informacion real sobre dificultad. Su falla tambien fue clara: subestima
+reflectores altos, anchos y planos, porque una penalizacion tipo
+\(-\partial_u^2\) ve barato el contenido de baja frecuencia.
+La Fig.~\ref{fig:alpha-fisico-vs-empirico} resume precisamente esta lectura:
+la penalizacion empirica modal sigue un orden fisico reconocible, pero exige
+mas que una penalizacion DCT elemental.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{fase40_alpha_vs_empirical_phase38.png}
+\caption{Comparacion entre penalizacion modal empirica y autovalores propuestos
+por Hamiltonianos diagonales. La curva negra resume la penalizacion modal
+posterior, mientras que las curvas de color corresponden a pesos construidos
+desde terminos fisicos a priori. La coincidencia ordinal indica que la estructura
+modal contiene informacion real sobre dificultad, aunque la cola empirica crece
+mas bruscamente y con mas irregularidad.}
+\label{fig:alpha-fisico-vs-empirico}
+\end{figure*}
+
+\textit{Observacion.} La falla de la DCT pura sugiere que una base frecuencial
+simple no alcanza: no basta con castigar oscilaciones. Si
+\[
+r=R-R_{\rm ref}
+=
+\sum_k c_k\phi_k,
+\]
+la generalizacion natural es asignar una energia a ese vector de coeficientes.
+En la version diagonal,
+\[
+D_{\rm diag}(R;C)
+=
+\sum_k h_k(C)c_k^2,
+\]
+cada modo se penaliza de forma independiente. Pero si las direcciones
+espectrales se acoplan, la energia debe permitir terminos cruzados:
+\[
+D_H(R;C)
+=
+\sum_{k,j}H_{kj}(C)c_kc_j.
+\]
+Si \(H\) es simetrico, esta misma forma se escribe explicitamente como
+\[
+D_H
+=
+\sum_k H_{kk}c_k^2
++2\sum_{k<j}H_{kj}c_kc_j.
+\]
+El primer termino es diagonal: mide la dificultad asociada a cada modo por
+separado. El segundo es no diagonal: mide acoplamientos entre pares de modos.
+Tambien puede descomponerse el operador en piezas fisicas,
+\[
+\hat H_C=\hat H_1+\hat H_2+\hat H_3+\cdots,
+\]
+lo que induce una suma de aportes escalares
+\[
+D_H
+=
+\langle r,\hat H_1 r\rangle
++\langle r,\hat H_2 r\rangle
++\langle r,\hat H_3 r\rangle+\cdots .
+\]
+En forma abreviada,
+\[
+D_H=H_1(R;C)+H_2(R;C)+H_3(R;C)+\cdots .
+\]
+Por ejemplo,
+\[
+D_H
+=
+D_{\rm amp}
++D_{\rm suav}
++D_{\rm rug}
++D_{\rm na}
++\cdots ,
+\]
+donde los tres primeros pueden ser diagonales y \(D_{\rm na}\) recoge los
+acoplamientos fuera de la diagonal. En notacion operatorial,
+\[
+\boxed{
+D_H(R;C)
+=
+\langle r,\hat H_C r\rangle
+}.
+\]
+Asi aparece naturalmente el Hamiltoniano de dificultad. \(D_{\rm stat}\) no lo
+define; solo mostro empiricamente que habia una dificultad que explicar. El
+Hamiltoniano es el intento de construir esa explicacion desde \(R\) y las
+condiciones fisicas \(C\), sin esperar al entrenamiento.
+
+A partir de esta observacion se probo un Hamiltoniano diagonal mas completo,
+pensado
+como una energia cuadratica separable:
+\[
+\hat H_{\rm diag}
+=
+a_0(C)I
++a_2(C)(-\partial_u^2)
++a_4(C)(\partial_u^4).
+\]
+Los parametros a priori se eligieron de forma conveniente segun la caracteristica
+fisica de cada termino, sin ajustarlos contra \(D_{\rm stat}\). Para la fase se
+uso la escala de fase disponible del sistema,
+\[
+k_{\rm phase}
+=
+\frac{\Phi_C^{\max}}{\pi},
+\qquad
+\Phi_C^{\max}\sim 2\pi L n_{\max}e_{\max}\Delta u,
+\]
+de modo que la penalizacion modal depende de \(q_k/k_{\rm phase}\), con
+\[
+q_k=\frac{k\pi}{\Delta u}.
+\]
+Para amplitud se uso el contraste maximo accesible,
+\[
+\rho_C=
+\frac{n_{\max}-n_{\min}}{n_{\max}+n_{\min}},
+\qquad
+a_0(C)\sim\frac{1}{\rho_C^2+\epsilon}.
+\]
+El termino de cuarto orden se introdujo como una correccion diagonal de cola,
+proporcional a una potencia mayor de \(q_k/k_{\rm phase}\), para representar que
+la estructura fina debe encarecerse mas rapido que la variacion suave.
+En una base donde este operador es aproximadamente diagonal,
+\[
+D_{\rm diag}(R;C)
+=
+\sum_k h_k(C)c_k^2.
+\]
+
+La interpretacion de los terminos fue la siguiente: \(a_0I\) penaliza nivel o
+amplitud global; \(-\partial_u^2\) penaliza variacion espectral; y
+\(\partial_u^4\) penaliza curvatura, rugosidad y estructura fina. El resultado
+importante fue doble. Por un lado, la parte modal del operador reprodujo de forma
+cualitativa la idea de accesibilidad: modos mas finos o menos movibles por el
+solver reciben pesos mayores. Por otro lado, al comparar contra \(D_{\rm stat}\),
+la parte puramente modal no alcanzo.
+
+En el mismo barrido, el Hamiltoniano sin termino global de amplitud quedo pobre
+como predictor de \(D_{\rm stat}\). Al incorporar
+amplitud, nivel o contraste, la correlacion con la dificultad posterior subio de
+manera marcada, alcanzando una meseta robusta cercana a
+\[
+\rho_{\rm Spearman}\simeq 0.85.
+\]
+La conclusion fue que la dificultad observada no vive solamente en modos altos:
+muchos targets dificiles, como reflectores altos, anchos y planos, son dificiles
+precisamente porque exigen mucha energia global en modos bajos.
+
+Tambien se separo el limite diagonal del posible termino no abeliano:
+\[
+\hat H_C
+=
+\hat H_{\rm diag}(C)+\hat H_{\rm na}(C).
+\]
+La motivacion vino de la TMM. Si las matrices de capa se escriben como
+\(M_\ell=\exp(A_\ell)\), entonces
+\[
+\log(e^{A_2}e^{A_1})
+=
+A_2+A_1+\frac12[A_2,A_1]+\cdots .
+\]
+Cuando \([A_i,A_j]=0\), el producto se reduce a una suma de generadores y la
+dificultad esperada es casi separable. Cuando los conmutadores no se anulan,
+aparecen acoplamientos entre modos. En la descomposicion anterior, esos
+acoplamientos corresponden al aporte \(D_{\rm na}\).
+
+Se hizo un test empirico de regimenes abelianos/no abelianos, pero no se tomo
+como prueba definitiva. Al forzar restricciones fuertes se redujo demasiado el
+conjunto alcanzable y varios targets dejaron de ser bien ajustados. Ese fracaso
+fue informativo: no se puede validar una metrica de dificultad restringiendo el
+sistema hasta que el target quede fuera de su espacio accesible. Lo que si quedo
+justificado fue la lectura estructural: el Hamiltoniano diagonal corresponde al
+limite conmutativo, y los terminos no diagonales son la forma natural de
+representar no conmutatividad efectiva.
+
+Finalmente, los resultados tambien mostraron que una forma cuadratica puede no
+ser suficiente. Las demandas de reflectancia alta, bandas anchas, saturacion y
+planitud sugieren un funcional no lineal:
+\[
+\begin{aligned}
+D_{\rm NL}[r;C]=\int\big[
+&V_C(r)
++A_C(r)|\partial_u r|^2\\
+&+B_C(r)|\partial_u^2 r|^2
++\cdots
+\big]\,du .
+\end{aligned}
+\]
+Asi, el camino obtenido fue: \(D_{\rm stat}\) revela la dificultad a posteriori;
+la firma modal organiza lo que el target pide; \(H_{\rm diag}\) da el primer
+modelo energetico; \(H_{\rm na}\) incorpora acoplamientos por no conmutatividad;
+y \(D_{\rm NL}\) aparece como el lenguaje necesario para capturar saturaciones y
+demandas globales que no son puramente cuadraticas.
+
+\end{document}

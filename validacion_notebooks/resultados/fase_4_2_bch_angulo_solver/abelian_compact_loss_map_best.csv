@@ -1,0 +1,4 @@
+target,best_mse,best_E_low_um,best_E_high_um
+reachable_reference,5.756551529321173e-07,0.384,0.864
+flat_high,0.6608317476101009,0.336,0.0
+smooth_edge,0.41495989255408733,0.432,0.0

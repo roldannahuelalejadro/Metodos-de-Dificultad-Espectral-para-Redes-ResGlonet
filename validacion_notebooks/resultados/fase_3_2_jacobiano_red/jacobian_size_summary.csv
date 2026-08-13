@@ -1,0 +1,4 @@
+name,generator_type,noise_dim,num_layers,num_wavelengths,hidden_dim,depth,res_layers,num_conditions,channels,param_count,output_dim_x,output_dim_spectrum,entries_J_G,mem_J_G_float32,entries_J_H,mem_J_H_float32
+fase3_mlp_reducida,mlp,24,8,96,256,3,4,1,1,337416,776,96,261834816,998.82 MB,32391936,123.57 MB
+fase3_resglonet_reducida,resglonet,24,8,96,256,3,4,1,1,1261640,776,96,979032640,3.65 GB,121117440,462.03 MB
+experimento_base_resglonet,resglonet,24,24,160,256,3,4,2,2,2058872,3864,640,7955481408,29.64 GB,1317678080,4.91 GB

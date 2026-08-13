@@ -1,0 +1,31 @@
+{
+  "seed": 777,
+  "n_total_targets": 100,
+  "n_physical_random_targets": 50,
+  "n_classic_targets": 50,
+  "train_steps": 300,
+  "train_batch_size": 200,
+  "final_population_size": 1024,
+  "final_eval_chunk_size": 256,
+  "sigma": 0.045,
+  "lr": 0.005,
+  "beta1": 0.9,
+  "beta2": 0.99,
+  "weight_decay": 0.001,
+  "n_modes": 48,
+  "run_target_ids": null,
+  "resume_existing": true,
+  "run_training": true,
+  "epsilon_grid": [
+    0.0001,
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1
+  ],
+  "alpha_mode": "normalized_mean",
+  "eta_alpha": 1e-06,
+  "device": "cuda"
+}

@@ -1,0 +1,18 @@
+{
+  "device": "cuda",
+  "selected_modes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    12,
+    16,
+    20,
+    23
+  ],
+  "reduced_generator_params": 1261640,
+  "recommended_next_step": "medir distribuciones S_k_theta por z, epoca y grupo de parametros"
+}

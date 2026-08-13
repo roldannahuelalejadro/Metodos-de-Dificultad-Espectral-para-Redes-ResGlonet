@@ -1,0 +1,6 @@
+dataset,term,beta_on_scaled_feature,equivalent_raw_beta,fit_kind,pearson_D_stat,spearman_D_stat,residual_norm
+fase_3_8_500,E0_raw,0.09415043849743251,0.003501996973332621,posthoc_nnls_diagnostic_not_metric,,,
+fase_3_8_500,E2_raw,0.0,0.0,posthoc_nnls_diagnostic_not_metric,,,
+fase_3_8_500,E4_raw,0.1392533883406424,0.02414923518512099,posthoc_nnls_diagnostic_not_metric,,,
+fase_3_8_500,Ena_struct_raw,0.10514423718228116,0.09338134058677257,posthoc_nnls_diagnostic_not_metric,,,
+fase_3_8_500,prediction,,,posthoc_nnls_diagnostic_not_metric,0.5361524197846644,0.8306145224580899,6.411888983801597

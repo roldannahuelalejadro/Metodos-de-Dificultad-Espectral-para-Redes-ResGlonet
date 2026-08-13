@@ -1,0 +1,36 @@
+name,shape,numel,trainable
+init_block.0.weight,"(256, 24)",6144,True
+init_block.0.bias,"(256,)",256,True
+res_blocks.0.block.0.weight,"(512, 256)",131072,True
+res_blocks.0.block.1.weight,"(512,)",512,True
+res_blocks.0.block.1.bias,"(512,)",512,True
+res_blocks.0.block.3.weight,"(256, 512)",131072,True
+res_blocks.0.block.4.weight,"(256,)",256,True
+res_blocks.0.block.4.bias,"(256,)",256,True
+res_blocks.1.block.0.weight,"(512, 256)",131072,True
+res_blocks.1.block.1.weight,"(512,)",512,True
+res_blocks.1.block.1.bias,"(512,)",512,True
+res_blocks.1.block.3.weight,"(256, 512)",131072,True
+res_blocks.1.block.4.weight,"(256,)",256,True
+res_blocks.1.block.4.bias,"(256,)",256,True
+res_blocks.2.block.0.weight,"(512, 256)",131072,True
+res_blocks.2.block.1.weight,"(512,)",512,True
+res_blocks.2.block.1.bias,"(512,)",512,True
+res_blocks.2.block.3.weight,"(256, 512)",131072,True
+res_blocks.2.block.4.weight,"(256,)",256,True
+res_blocks.2.block.4.bias,"(256,)",256,True
+res_blocks.3.block.0.weight,"(512, 256)",131072,True
+res_blocks.3.block.1.weight,"(512,)",512,True
+res_blocks.3.block.1.bias,"(512,)",512,True
+res_blocks.3.block.3.weight,"(256, 512)",131072,True
+res_blocks.3.block.4.weight,"(256,)",256,True
+res_blocks.3.block.4.bias,"(256,)",256,True
+end_block.0.weight,"(3864, 256)",989184,True
+end_block.1.weight,"(3864,)",3864,True
+end_block.1.bias,"(3864,)",3864,True
+thickness_head.0.weight,"(16, 24)",384,True
+thickness_head.0.bias,"(16,)",16,True
+thickness_head.2.weight,"(16,)",16,True
+thickness_head.2.bias,"(16,)",16,True
+thickness_head.3.weight,"(24, 16)",384,True
+thickness_head.3.bias,"(24,)",24,True

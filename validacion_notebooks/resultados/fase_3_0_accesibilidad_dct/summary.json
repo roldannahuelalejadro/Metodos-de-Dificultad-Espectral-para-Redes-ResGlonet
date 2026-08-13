@@ -1,0 +1,11 @@
+{
+  "n_samples": 64,
+  "n_modes": 48,
+  "n_wavelengths": 96,
+  "best_mode": 7,
+  "best_s_mean": 291.2752380371094,
+  "worst_mode": 47,
+  "worst_s_mean": 0.01589304581284523,
+  "ratio_best_worst": 18327.212890625,
+  "mean_log10_s": 0.5148018002510071
+}

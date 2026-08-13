@@ -1,0 +1,19 @@
+{
+  "num_layers": 8,
+  "design_dim": 16,
+  "num_wavelengths": 160,
+  "N_atlas": 512,
+  "N_jacobian_points": 16,
+  "d_eff_x": 2.5601425170898438,
+  "d99_x": 14,
+  "d_eff_y": 6.287936210632324,
+  "d99_y": 14,
+  "active_dim": 3,
+  "max_N_cover": 160000,
+  "best_Q_k1_x_tau020_all": 0.0,
+  "best_N_loc_median_x_tau020_all": 0.0,
+  "best_Q_k1_active_tau020_all": 0.0674312487244606,
+  "best_N_loc_median_active_tau020_all": 0.0,
+  "best_Q_k1_Cx_tau020_all": 0.0,
+  "best_N_loc_median_Cx_tau020_all": 0.0
+}

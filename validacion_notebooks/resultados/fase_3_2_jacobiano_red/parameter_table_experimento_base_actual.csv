@@ -1,0 +1,9 @@
+name,shape,numel,trainable
+net.0.weight,"(256, 24)",6144,True
+net.0.bias,"(256,)",256,True
+net.2.weight,"(256, 256)",65536,True
+net.2.bias,"(256,)",256,True
+net.4.weight,"(256, 256)",65536,True
+net.4.bias,"(256,)",256,True
+net.6.weight,"(3864, 256)",989184,True
+net.6.bias,"(3864,)",3864,True

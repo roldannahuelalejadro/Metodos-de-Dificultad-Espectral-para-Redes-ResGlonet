@@ -1,0 +1,4 @@
+num_layers,0.02,0.05,0.1,0.2,0.4
+3,True,False,False,False,False
+5,True,True,True,False,False
+8,False,False,False,False,False

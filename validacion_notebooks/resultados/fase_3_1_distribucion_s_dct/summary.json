@@ -1,0 +1,20 @@
+{
+  "n_samples": 1024,
+  "n_modes": 48,
+  "n_wavelengths": 96,
+  "best_mode_mean": 6,
+  "best_s_mean": 206.6273651123047,
+  "best_mode_median": 4,
+  "best_s_median": 124.13336181640625,
+  "best_mode_geometric": 4,
+  "best_s_geometric": 119.40081787109375,
+  "worst_mode_mean": 47,
+  "worst_s_mean": 0.03609083220362663,
+  "ratio_best_worst_mean": 5725.203673511897,
+  "tail_slope_mean_k_ge_10": -0.09166891242530623,
+  "tail_factor_mean_k_ge_10": 0.8097129545332664,
+  "tail_slope_median_k_ge_10": -0.11122542763627606,
+  "tail_factor_median_k_ge_10": 0.7740599050846599,
+  "tail_slope_geometric_k_ge_10": -0.10400741130671233,
+  "tail_factor_geometric_k_ge_10": 0.7870323587439433
+}

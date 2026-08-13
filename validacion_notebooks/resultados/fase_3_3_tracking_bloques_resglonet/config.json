@@ -1,0 +1,38 @@
+{
+  "seed": 123,
+  "train_steps": 300,
+  "checkpoints": [
+    0,
+    1,
+    5,
+    10,
+    25,
+    50,
+    100,
+    200,
+    300
+  ],
+  "selected_modes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    47
+  ],
+  "n_modes": 48,
+  "z_probes": 4,
+  "train_batch_size": 64,
+  "lr": 0.0003,
+  "weight_decay": 0.0001,
+  "device": "cuda"
+}

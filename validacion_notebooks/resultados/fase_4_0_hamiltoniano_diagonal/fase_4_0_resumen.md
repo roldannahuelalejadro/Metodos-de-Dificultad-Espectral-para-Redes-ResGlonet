@@ -1,0 +1,11 @@
+# Resumen Fase 4.0 - Hamiltoniano diagonal
+- Escala fisica estimada: `k_phase_index = 16.202`.
+- Contraste maximo: `rho_C = 0.444`, `a0_contrast = 5.062`.
+- Correlaciones zero-fit contra `D_stat`:
+  - `energy_I`: Pearson `0.652`, Spearman `0.852`.
+  - `H2_phase_prior`: Pearson `-0.034`, Spearman `0.241`.
+  - `H4_phase_int_chi1`: Pearson `-0.025`, Spearman `0.207`.
+  - `H4_amp_phase_int_chirho`: Pearson `0.652`, Spearman `0.852`.
+- Mejor score zero-fit en la grilla registrada: `H4_amp_phase_int_chirho` con Pearson `0.652` y Spearman `0.852`.
+- Mejor score con calibracion afÃ­n 5-fold: `H2_amp_phase_prior` ridge `100.0` con Pearson `0.633`, Spearman `0.849`, MAE `0.104`.
+- Check diagonal: `mixing_ratio = 0.000e+00`.

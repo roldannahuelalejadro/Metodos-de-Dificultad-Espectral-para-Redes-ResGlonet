@@ -1,0 +1,319 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[a4paper,margin=1.35cm,columnsep=0.55cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\sloppy
+
+\title{\vspace{-1.0cm}De $D_{\rm stat}$ a Hamiltonianos no lineales:\\
+
+resumen de una metrica de dificultad espectral a priori}
+\author{Resumen de trabajo -- ResGLOnet / thin films}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.9cm}
+
+\section*{Idea central}
+
+El problema de diseno inverso en peliculas delgadas puede escribirse como:
+dado un objetivo de reflectancia \(R^\ast(\lambda)\), encontrar un stack de
+capas, con espesores e indices permitidos por las condiciones fisicas \(C\),
+tal que el solver optico produzca
+\[
+F(x;C)\simeq R^\ast .
+\]
+Aqui \(x\) representa el diseno del stack y \(F\) es el mapa fisico calculado
+por TMM. En GloNet/ResGLOnet no se obtiene solo una solucion final, sino una
+poblacion de candidatos. Esa poblacion permitio construir primero una medida
+posterior de dificultad. El objetivo posterior del proyecto fue invertir la
+logica: no medir la dificultad despues de entrenar, sino anticiparla a partir
+del target y de las condiciones fisicas.
+
+La tesis conceptual es la siguiente: la dificultad espectral no debe ser una
+etiqueta aprendida desde una nube de targets ya entrenados. Debe ser una energia
+efectiva del objetivo respecto del sistema fisico. Primero se observo esa
+energia empiricamente mediante \(D_{\rm stat}\); luego se intento aproximarla
+con un prior modal DCT; finalmente se reformulo como un operador de dificultad,
+con posibilidad de incluir acoplamientos no diagonales y terminos no lineales.
+
+\section*{Dificultad posterior desde GloNet}
+
+Para un target fijo \(R^\ast\), se entrena ResGLOnet y se evalua una poblacion
+final de \(B\) candidatos \(R_b(\lambda)\). Para cada candidato se calcula
+\[
+e_b=\mathrm{MSE}(R_b,R^\ast).
+\]
+En vez de usar solamente el mejor MSE, se define un merito suave
+\[
+m_b=\exp\left(-\frac{e_b}{\sigma}\right),
+\]
+y una masa poblacional de exito
+\[
+M(R^\ast)=\frac{1}{B}\sum_{b=1}^{B}m_b .
+\]
+La dificultad estadistica posterior queda
+\[
+D_{\rm stat}(R^\ast)=-\log\left(M(R^\ast)+\epsilon\right).
+\]
+Esta cantidad es mas informativa que mirar un unico candidato: distingue el
+caso en que una solucion aislada cae cerca del target del caso en que una parte
+grande de la poblacion final encontro una region buena del espacio de diseno.
+Sin embargo, \(D_{\rm stat}\) llega tarde. Para calcularlo hay que entrenar la
+red, generar la poblacion final y medir sus errores. Por eso se uso como
+referencia experimental, no como solucion final.
+
+\section*{Lectura modal de la poblacion}
+
+El siguiente paso fue mirar la poblacion entrenada en una base espectral. Si
+\(\{\phi_k\}\) es una base ortonormal, inicialmente elegida como DCT en la
+variable
+\[
+u=\frac{1}{\lambda},
+\]
+se proyectan el target y los candidatos:
+\[
+c_k=\langle R^\ast,\phi_k\rangle,
+\qquad
+a_{b,k}=\langle R_b,\phi_k\rangle .
+\]
+Los candidatos cercanos al target reciben mas peso mediante
+\[
+w_b=
+\frac{\exp(-e_b/\sigma)}
+{\sum_j\exp(-e_j/\sigma)} .
+\]
+Asi se define la firma modal de la poblacion exitosa:
+\[
+\mu_k^{\rm succ}=\sum_b w_b\,a_{b,k}.
+\]
+La diferencia \(\mu_k^{\rm succ}-c_k\) indica que componentes espectrales del
+target no fueron reproducidas por los candidatos que realmente tuvieron exito.
+Esta lectura no convierte aun la dificultad en un prior, pero muestra que la
+dificultad no esta distribuida uniformemente: algunos modos del target son
+naturalmente mas problematicos para la dinamica fisica y generativa.
+
+\section*{Primer prior: base DCT}
+
+La primera metrica previa se construyo con la misma idea modal, pero eliminando
+la dependencia directa del entrenamiento de cada target. En \(u=1/\lambda\), el
+target se escribe respecto de una referencia simple:
+\[
+r(u)=R^\ast(u)-R_{\rm ref}(u)
+\simeq
+\sum_k c_k\phi_k(u).
+\]
+La DCT fue una primera base razonable porque es ortonormal, separa modos suaves
+y oscilatorios, y no introduce familias humanas como ``notch'', ``PBG'' o
+``edge''. Ademas, la variable \(u\) esta alineada con la dependencia de fase de
+las peliculas delgadas, donde aparecen factores proporcionales a \(1/\lambda\).
+
+Pero no basta con medir \(|c_k|^2\). Un modo puede existir en la base y aun asi
+ser poco accesible para el solver. Por eso se definio una accesibilidad fisica:
+\[
+s_k=\mathbb{E}_{x}\left[
+\left\|J_F(x)^T\phi_k\right\|^2
+\right],
+\]
+donde \(J_F(x)\) es el Jacobiano del solver respecto de las variables de diseno.
+Si \(s_k\) es grande, pequenos cambios del stack mueven fuertemente ese modo. Si
+\(s_k\) es chico, el modo es matematicamente valido pero fisicamente dificil de
+excitar.
+
+El primer prior modal fue entonces
+\[
+D_{\rm prior}(R^\ast;C)
+=
+\sum_k
+\frac{|c_k(R^\ast)|^2}{s_k(C)+\eta}.
+\]
+La lectura fisica es directa: un target es dificil si deposita energia en modos
+poco accesibles del sistema. Esta fue la primera forma concreta de una
+dificultad previa: el target entra por sus coeficientes \(c_k\), y el solver por
+sus capacidades modales \(s_k\).
+
+\section*{Lo que funciono y lo que fallo}
+
+Al comparar priors modales contra \(D_{\rm stat}\) en bibliotecas grandes de
+targets, aparecio una senal real. La base DCT ponderada por accesibilidad
+ordenaba razonablemente muchos casos faciles y dificiles. En los ensayos con
+500 targets, predictores modales simples mostraron correlaciones importantes
+con \(D_{\rm stat}\), especialmente en ranking.
+
+Pero el prior DCT puro no era suficiente. Su principal falla fue subestimar
+reflectores altos, anchos y planos. Esos targets no necesariamente tienen mucha
+energia en modos altos; pueden vivir en modos bajos y aun asi ser fisicamente
+exigentes porque piden reflectancia alta sostenida en una banda amplia. Esto
+forzo una conclusion importante: la dificultad no vive solamente en la cola
+modal. Tambien hay demandas globales de nivel, ancho, planitud y contraste.
+
+Por eso el modelo conceptual cambio. En vez de sumar features a mano de manera
+indefinida, se busco una formulacion que pudiera contenerlas como parte de una
+energia efectiva. Esa es la entrada natural al Hamiltoniano de dificultad.
+
+\section*{Forma cuadratica y Hamiltoniano diagonal}
+
+La reformulacion consiste en medir la dificultad del residuo
+\[
+r=R^\ast-R_{\rm ref}(C)
+\]
+mediante una forma cuadratica:
+\[
+D_H(R^\ast;C)=\langle r,\hat H_C r\rangle.
+\]
+El operador \(\hat H_C\) no debe aprenderse desde targets ya entrenados. Debe
+representar, al menos idealmente, las capacidades inducidas por las condiciones
+fisicas \(C\): rango espectral, indices permitidos, numero de capas,
+polarizacion, angulo de incidencia y restricciones del stack.
+
+La primera aproximacion fue un Hamiltoniano diagonal/local en la variable
+\(u\):
+\[
+\hat H_C
+=
+a_0(C)I
++a_2(C)(-\partial_u^2)
++a_4(C)(\partial_u^4)
++\cdots .
+\]
+El termino \(a_0I\) penaliza amplitud o nivel global; el termino con
+\(-\partial_u^2\) pesa variaciones espectrales; el de cuarto orden penaliza
+curvatura, rugosidad y estructura fina. En una base modal donde estos operadores
+se diagonalizan aproximadamente, se recupera una suma del tipo
+\[
+D_H\simeq \sum_k h_k(C)c_k^2.
+\]
+Asi, el viejo \(D_{\rm prior}\) puede verse como un primer caso discreto de una
+energia cuadratica modal.
+
+\section*{Terminos no diagonales y no conmutatividad}
+
+La forma diagonal no siempre alcanza. Si el operador se expresa en una base
+cualquiera,
+\[
+D_H=
+\sum_k H_{kk}c_k^2
++2\sum_{k<j}H_{kj}c_kc_j .
+\]
+Los terminos \(H_{kj}\) mezclan modos. Fisicamente, esos acoplamientos son
+esperables cuando el solver no permite separar las contribuciones capa por
+capa.
+
+La conexion con TMM aparece al escribir cada matriz de capa como una
+exponencial:
+\[
+M_\ell=\exp(A_\ell).
+\]
+Si los generadores conmutan, \([A_i,A_j]=0\), entonces
+\[
+\prod_\ell \exp(A_\ell)
+=
+\exp\left(\sum_\ell A_\ell\right),
+\]
+y el sistema entra en un limite abeliano: el orden de las capas pierde
+importancia y la respuesta depende de acumulados efectivos. En ese regimen es
+razonable esperar un Hamiltoniano casi diagonal.
+
+Si los generadores no conmutan, la expansion de Baker--Campbell--Hausdorff
+introduce conmutadores:
+\[
+\log(e^{A_2}e^{A_1})
+=A_2+A_1+\frac{1}{2}[A_2,A_1]+\cdots .
+\]
+Al proyectar esa estructura sobre el espacio espectral, los conmutadores pueden
+manifestarse como terminos no diagonales de \(\hat H_C\). Por eso la
+descomposicion conceptual queda
+\[
+\hat H_C=\hat H_{\rm diag}(C)+\hat H_{\rm na}(C).
+\]
+La parte diagonal describe recursos modales separables; la parte no abeliana
+describe acoplamientos inducidos por la no conmutatividad del solver.
+
+\section*{Caso H/L y atlas abeliano}
+
+En stacks binarios de materiales \(H/L\), bajo ciertas condiciones de angulo,
+polarizacion e indices, puede aparecer un limite donde las matrices efectivas
+conmutan. En ese caso, el orden de las capas deja de aportar informacion
+independiente. Si los generadores de \(H\) y \(L\) conmutan para cualquier
+espesor, el stack completo se compacta en dos variables acumuladas:
+\[
+E_H=\sum_{\ell:\sigma_\ell=H}e_\ell,
+\qquad
+E_L=\sum_{\ell:\sigma_\ell=L}e_\ell .
+\]
+Entonces
+\[
+M_{\rm stack}
+=
+\exp(A_H(E_H))\exp(A_L(E_L)).
+\]
+Un sistema que parecia tener muchos grados de libertad queda reducido a un
+atlas bidimensional. Esto no hace al sistema mas expresivo; al contrario, reduce
+su conjunto alcanzable. Pero si el target vive dentro de ese atlas compacto, la
+dificultad se vuelve geometricamente simple. Esta observacion aclara por que el
+limite abeliano no debe confundirse con ``facilidad universal'': puede ser facil
+para targets compatibles y muy limitado para targets arbitrarios.
+
+\section*{Hacia Hamiltonianos no lineales}
+
+La forma cuadratica
+\[
+D_H[r;C]=\langle r,\hat H_C r\rangle
+\]
+es una primera aproximacion, parecida a una energia armonica. Pero la dificultad
+real puede crecer de manera no lineal: reflectancia alta sostenida puede tener
+un costo mayor que cuadratico; una banda ancha puede activar restricciones de
+contraste; la rugosidad puede ser barata hasta cierta escala y cara despues; y
+los conmutadores pueden acoplar amplitud, pendiente y curvatura.
+
+Una forma mas general es un funcional no lineal:
+\[
+\begin{aligned}
+D_{\rm NL}[r;C]
+=\int \big[&
+V_C(r)
++A_C(r)|\partial_u r|^2\\
+&+B_C(r)|\partial_u^2 r|^2
++G_C(r,\partial_u r,\partial_u^2 r)
+\big]\,du .
+\end{aligned}
+\]
+Aqui \(V_C\) representa costo local de amplitud; \(A_C\) costo de bordes o
+pendientes; \(B_C\) costo de curvatura y rugosidad; y \(G_C\) acoplamientos no
+lineales. En version modal, esto equivale a permitir expansiones tensoriales:
+\[
+D_{\rm NL}(c;C)
+=
+\sum_k h_k c_k^2
++\sum_{k,j}h_{kj}c_kc_j
++\sum_{k,j,l}h_{kjl}c_kc_jc_l
++\cdots .
+\]
+La direccion teorica queda entonces clara: \(D_{\rm stat}\) revelo una nocion de
+dificultad despues del entrenamiento; \(D_{\rm prior}\) DCT mostro que parte de
+esa dificultad vive en proyecciones modales accesibles; el Hamiltoniano
+cuadratico organizo esas penalizaciones como una energia; y los Hamiltonianos no
+lineales aparecen como el siguiente lenguaje para incorporar saturacion,
+globalidad y acoplamientos fisicos sin depender de un atlas de targets
+preentrenados.
+
+\section*{Cierre}
+
+El aporte conceptual de esta linea no es afirmar que ya existe una formula final
+cerrada para la dificultad. El avance es haber separado tres niveles: una medida
+posterior confiable, \(D_{\rm stat}\); una primera prediccion previa basada en
+modos DCT y accesibilidad, \(D_{\rm prior}\); y una formulacion operatorial que
+busca que la dificultad emerja de \(C\), no de etiquetas historicas. Esa
+separacion deja un camino extrapolable: validar con entrenamientos, pero definir
+la metrica desde la fisica.
+
+\end{document}

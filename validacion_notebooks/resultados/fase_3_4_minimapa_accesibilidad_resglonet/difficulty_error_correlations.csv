@@ -1,0 +1,13 @@
+difficulty,error,pearson
+D_initial_log10,best_batch_mse,-0.781965666438459
+D_initial_log10,mean_batch_mse,-0.28905176343859657
+D_initial_log10,median_batch_mse,-0.49908777742538635
+D_initial_log10,final_loss,-0.1604325326425597
+D_min_log10,best_batch_mse,-0.8040309140828865
+D_min_log10,mean_batch_mse,-0.31911141340664456
+D_min_log10,median_batch_mse,-0.5253476831828843
+D_min_log10,final_loss,-0.19977324534402027
+D_final_log10,best_batch_mse,-0.6709504507341529
+D_final_log10,mean_batch_mse,-0.17221420279376265
+D_final_log10,median_batch_mse,-0.389661185670961
+D_final_log10,final_loss,-0.059117550129098584

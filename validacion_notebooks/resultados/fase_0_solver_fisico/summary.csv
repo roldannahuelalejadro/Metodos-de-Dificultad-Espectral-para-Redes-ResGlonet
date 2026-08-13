@@ -1,0 +1,2 @@
+phase,device,dtype,seed,num_layers,num_wavelengths,finite_diff_step,max_energy_error,mean_energy_error,absolute_jacobian_error,relative_jacobian_error,min_column_norm,max_column_norm,mean_column_norm,has_nan_reflection,has_nan_transmission,has_nan_jacobian
+fase_0_solver_fisico,cuda,torch.float64,0,8,80,0.0001,8.881784197001252e-16,2.900457651833222e-16,8.386858960399362e-06,2.7923031503647676e-07,3.2892056638069636,11.4734283807653,7.159061388058815,False,False,False

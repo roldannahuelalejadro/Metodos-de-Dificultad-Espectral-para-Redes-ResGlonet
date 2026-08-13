@@ -1,0 +1,4 @@
+num_layers,design_dim,epsilon_K,epsilon_U,alpha_max_kernel,alpha_max_subspace,stable_count_kernel,stable_count_subspace
+3,6,0.2,0.05,0.02,0.05,1,2
+5,10,0.2,0.05,0.1,0.1,3,3
+8,16,0.2,0.05,,0.02,0,1
